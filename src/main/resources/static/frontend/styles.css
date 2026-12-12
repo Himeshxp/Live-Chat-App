@@ -4,10 +4,10 @@
   --ink: #30252e;
   --sub: #766872;
   --line: #ede4e6;
-  --accent: #bf385e;
-  --end: #da624b;
-  --wash: color-mix(in srgb, var(--accent) 10%, var(--paper));
-  --grad: linear-gradient(115deg, var(--accent), var(--end));
+  --accent: #bb355d;
+  --end: #d65a43;
+  --tint: 10%;
+
   --error: #b32942;
   --ok: #167c63;
   --shadow: 0 12px 44px #58202f12;
@@ -27,7 +27,14 @@
   --sub: #c0b3bb;
   --ok: #78dcb5;
   --error: #ff9caa;
-  --wash: color-mix(in srgb, var(--accent) 25%, var(--paper));
+  --tint: 25%;
+}
+:root,
+#shell,
+dialog,
+[popover] {
+  --wash: color-mix(in srgb, var(--accent) var(--tint), var(--paper));
+  --grad: linear-gradient(115deg, var(--accent), var(--end));
 }
 * {
   box-sizing: border-box;
@@ -148,34 +155,6 @@ small {
   grid-template-columns: 55% 1fr;
   background: var(--paper);
   overflow: auto;
-}
-.art {
-  background: #fbe5df url("./assests/Aura-bg.png") center/112% auto no-repeat;
-  position: relative;
-  overflow: hidden;
-}
-.art:before,
-.art:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  background-size: cover;
-  filter: blur(38px);
-  transform: scale(1.25);
-}
-.art:after {
-  filter: none;
-  transform: none;
-  background-size: 100% 100%;
-  inset: 50% auto auto 50%;
-  width: 112%;
-  aspect-ratio: 1408/768;
-  transform: translate(-50%, -50%);
-  mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
-}
-.dark .art {
-  filter: brightness(0.72);
 }
 .signin {
   display: flex;
@@ -309,22 +288,19 @@ aside header {
   border-radius: 15px;
   overflow-wrap: anywhere;
 }
-.color-swatches,
-.theme-swatches {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  justify-items: center;
+  padding: 8px 0;
 }
-.swatch,
-.theme-swatch {
+.swatch {
   width: 28px;
   height: 28px;
   border-radius: 50%;
 }
-.theme-swatch {
-  width: 43px;
-  border-radius: 9px;
-}
+
 .settings-card [aria-pressed="true"] {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -556,7 +532,6 @@ textarea {
   #shell {
     grid-template-columns: 100%;
   }
-  .art,
   #welcome,
   aside:has(~ #chat:not([hidden])),
   body:has(#chat:not([hidden])) #mode {
@@ -731,5 +706,183 @@ textarea::placeholder {
 @media (max-width: 820px) {
   #chat {
     height: var(--viewport, 100dvh);
+  }
+}
+
+/* Appearance controls and shared conversation preview */
+#settings {
+  width: min(810px, 95vw);
+  padding: 24px;
+}
+.preferences {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 28px;
+  margin-top: 16px;
+}
+.preferences section {
+  min-width: 0;
+}
+.preferences .preview {
+  margin-top: 0;
+}
+#appearance {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+#resetLook {
+  font-size: 0.85rem;
+  color: var(--sub);
+  padding: 5px 9px;
+}
+#sample {
+  margin-top: 10px;
+  border-radius: 16px;
+  padding: 12px;
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+}
+#sample .row:first-child {
+  margin: 0;
+}
+#sample .bubble {
+  max-width: 100%;
+}
+#colourName {
+  margin-left: 9px;
+  text-transform: capitalize;
+  color: var(--sub);
+  font-weight: 400;
+  font-size: inherit;
+}
+.choice .field-label {
+  margin-top: 12px;
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px;
+}
+.palette button {
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+}
+.palette [aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.palette [aria-pressed="true"]:after {
+  content: "✓";
+  font-weight: 700;
+}
+.segments {
+  display: flex;
+  gap: 3px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+}
+.segments button {
+  transition: transform 0.15s;
+  flex: 1;
+  padding: 7px 2px;
+  text-transform: capitalize;
+  font-size: 0.85rem;
+  border-radius: 9px;
+  color: var(--sub);
+}
+.segments [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+:is(#sample, #messages) {
+  --pattern: color-mix(in srgb, var(--accent) 17%, transparent);
+}
+[data-wallpaper="glow"] :is(#sample, #messages) {
+  background-image:
+    radial-gradient(ellipse at 0 100%, var(--pattern), transparent 66%),
+    radial-gradient(
+      ellipse at 100% 0,
+      color-mix(in srgb, var(--end) 22%, transparent),
+      transparent 75%
+    );
+}
+[data-wallpaper="dots"] :is(#sample, #messages) {
+  background-image: radial-gradient(var(--pattern) 1.4px, transparent 1.5px);
+  background-size: 19px 19px;
+}
+[data-wallpaper="grid"] :is(#sample, #messages) {
+  background-image:
+    linear-gradient(var(--pattern) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pattern) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+[data-wallpaper="waves"] :is(#sample, #messages) {
+  background-image:
+    radial-gradient(
+      ellipse at 50% 100%,
+      transparent 66%,
+      var(--pattern) 68% 70%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      transparent 66%,
+      var(--pattern) 68% 70%,
+      transparent 72%
+    );
+  background-size: 52px 28px;
+  background-position:
+    0 0,
+    26px 14px;
+}
+[data-shape="round"] .bubble {
+  border-radius: 25px;
+}
+[data-shape="square"] .bubble {
+  border-radius: 7px;
+}
+[data-size="small"] .bubble {
+  font-size: 0.88rem;
+}
+[data-size="large"] .bubble {
+  font-size: 1.2rem;
+}
+[data-spacing="compact"] .bubble {
+  padding: 6px 12px;
+}
+[data-spacing="compact"] .row:not(.grouped) {
+  margin-top: 6px;
+}
+@media (max-width: 740px) {
+  #settings {
+    width: min(440px, 96vw);
+    padding: 16px;
+  }
+  .preferences {
+    grid-template-columns: 100%;
+    gap: 20px;
+  }
+  #appearance {
+    border-left: none;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .palette {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .palette button {
+    aspect-ratio: auto;
+    height: 30px;
+    border-radius: 10px;
+  }
+  .segments {
+    flex-wrap: wrap;
+  }
+  .segments button {
+    min-width: 48px;
   }
 }

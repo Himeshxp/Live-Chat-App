@@ -9,13 +9,23 @@
     <title>Aura · Messages</title>
     <link rel="icon" href="./assests/Aura_logo.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./welcome.css" />
+    <script type="module" src="./welcome.js"></script>
     <script type="module" src="./app.js"></script>
   </head>
   <body>
     <div id="toast" role="status" hidden></div>
     <button id="mode" data-icon="moon" title="Toggle dark mode"></button>
     <main id="auth">
-      <section class="art" aria-label="Aura"></section>
+      <section class="art" aria-label="Aura welcome animation">
+        <div id="friends" aria-hidden="true"></div>
+        <button
+          id="motion"
+          type="button"
+          title="Pause animation"
+          aria-label="Pause animation"
+        ></button>
+      </section>
       <section class="signin">
         <form id="authForm">
           <div class="brand">
@@ -63,6 +73,8 @@
                 data-icon="eye"
               ></button></span
           ></label>
+          <small id="caps" hidden role="status">Caps Lock is on</small>
+          <div id="requirements" hidden><span></span>8 or more characters</div>
           <p class="error" role="alert"></p>
           <button class="primary" id="submit">Sign in</button>
         </form>
@@ -198,144 +210,126 @@
             data-icon="close"
           ></button>
         </header>
-        <div class="preview">
-          <span class="avatar" id="preview"></span
-          ><strong id="previewName"></strong>
+        <div class="preferences">
+          <section>
+            <div class="preview">
+              <span class="avatar" id="preview"></span
+              ><strong id="previewName"></strong>
+            </div>
+            <label
+              >Username<input
+                id="rename"
+                autocomplete="username"
+                required
+                minlength="3"
+                maxlength="30"
+                pattern="[a-zA-Z0-9_]{3,30}"
+            /></label>
+            <div class="settings-card">
+              <div class="color-picker-row">
+                <span class="field-label">Avatar colour</span>
+                <div class="color-swatches" id="colorSwatches">
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#7C5CFF"
+                    style="background: #7c5cff"
+                    title="Violet"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#20D6C7"
+                    style="background: #20d6c7"
+                    title="Teal"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#E85D75"
+                    style="background: #e85d75"
+                    title="Rose"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#F59E0B"
+                    style="background: #f59e0b"
+                    title="Amber"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#3B82F6"
+                    style="background: #3b82f6"
+                    title="Blue"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#10B981"
+                    style="background: #10b981"
+                    title="Emerald"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#F97316"
+                    style="background: #f97316"
+                    title="Orange"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#8B5CF6"
+                    style="background: #8b5cf6"
+                    title="Purple"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#EF4444"
+                    style="background: #ef4444"
+                    title="Red"
+                  ></button>
+                  <button
+                    type="button"
+                    class="swatch"
+                    data-color="#06B6D4"
+                    style="background: #06b6d4"
+                    title="Cyan"
+                  ></button>
+                </div>
+              </div>
+              <div class="color-picker-row">
+                <span class="field-label">Initial colour</span>
+                <div class="segmented-mini" id="initialColorPicker">
+                  <button type="button" data-initial-color="#13151A">
+                    Black
+                  </button>
+                  <button type="button" data-initial-color="#F8FAFC">
+                    White
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="appearance">
+            <header>
+              <strong>Chat appearance</strong
+              ><button type="button" id="resetLook">Reset</button>
+            </header>
+            <div id="sample" aria-label="Chat preview">
+              <div class="row">
+                <div class="bubble">Coffee later? ☕<time>4:12</time></div>
+              </div>
+              <div class="row mine">
+                <div class="bubble">See you at five!<time>4:13</time></div>
+              </div>
+            </div>
+            <div id="choices"></div>
+          </section>
         </div>
-        <label
-          >Username<input
-            id="rename"
-            autocomplete="username"
-            required
-            minlength="3"
-            maxlength="30"
-            pattern="[a-zA-Z0-9_]{3,30}"
-        /></label>
-        <div class="settings-card">
-          <div class="color-picker-row">
-            <span class="field-label">Avatar colour</span>
-            <div class="color-swatches" id="colorSwatches">
-              <button
-                type="button"
-                class="swatch"
-                data-color="#7C5CFF"
-                style="background: #7c5cff"
-                title="Violet"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#20D6C7"
-                style="background: #20d6c7"
-                title="Teal"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#E85D75"
-                style="background: #e85d75"
-                title="Rose"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#F59E0B"
-                style="background: #f59e0b"
-                title="Amber"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#3B82F6"
-                style="background: #3b82f6"
-                title="Blue"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#10B981"
-                style="background: #10b981"
-                title="Emerald"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#F97316"
-                style="background: #f97316"
-                title="Orange"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#8B5CF6"
-                style="background: #8b5cf6"
-                title="Purple"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#EF4444"
-                style="background: #ef4444"
-                title="Red"
-              ></button>
-              <button
-                type="button"
-                class="swatch"
-                data-color="#06B6D4"
-                style="background: #06b6d4"
-                title="Cyan"
-              ></button>
-            </div>
-          </div>
-          <div class="color-picker-row">
-            <span class="field-label">Initial colour</span>
-            <div class="segmented-mini" id="initialColorPicker">
-              <button type="button" data-initial-color="#13151A">Black</button>
-              <button type="button" data-initial-color="#F8FAFC">White</button>
-            </div>
-          </div>
-          <div class="color-picker-row">
-            <span class="field-label">Chat theme</span>
-            <div class="theme-swatches" id="themeSwatches">
-              <button
-                type="button"
-                class="theme-swatch"
-                data-theme="aura"
-                style="background: linear-gradient(135deg, #d861a7, #f08b69)"
-                title="Aura"
-              ></button>
-              <button
-                type="button"
-                class="theme-swatch"
-                data-theme="ocean"
-                style="background: linear-gradient(135deg, #0ea5e9, #14b8a6)"
-                title="Ocean"
-              ></button>
-              <button
-                type="button"
-                class="theme-swatch"
-                data-theme="violet"
-                style="background: linear-gradient(135deg, #7c3aed, #ec4899)"
-                title="Violet"
-              ></button>
-              <button
-                type="button"
-                class="theme-swatch"
-                data-theme="forest"
-                style="background: linear-gradient(135deg, #16a34a, #84cc16)"
-                title="Forest"
-              ></button>
-              <button
-                type="button"
-                class="theme-swatch"
-                data-theme="sunset"
-                style="background: linear-gradient(135deg, #f97316, #facc15)"
-                title="Sunset"
-              ></button>
-            </div>
-          </div>
-        </div>
-
         <p class="error" role="alert"></p>
         <button class="primary">Save changes</button>
       </form>

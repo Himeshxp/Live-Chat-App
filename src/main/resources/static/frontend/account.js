@@ -1,3 +1,4 @@
+import { appearance } from "./appearance.js";
 import { $, avatar, copy, form, toast } from "./ui.js";
 import { request } from "./network.js";
 const keys = ["token", "username", "publicId", "avatarColor"];
@@ -11,18 +12,6 @@ function remember(user) {
   forget();
   for (const k of keys) sessionStorage.setItem("aura." + k, user[k] || "");
 }
-const themes = {
-  aura: ["#bb355d", "#d65a43"],
-  ocean: ["#1760ba", "#077f81"],
-  violet: ["#7435c8", "#bb347e"],
-  forest: ["#126d51", "#4d7a18"],
-  sunset: ["#bd343f", "#c35b12"],
-};
-function applyTheme(theme) {
-  const [accent, end] = themes[theme] || themes.aura;
-  document.documentElement.style.setProperty("--accent", accent);
-  document.documentElement.style.setProperty("--end", end);
-}
 export function account(start) {
   const source = sessionStorage.getItem("aura.token")
     ? sessionStorage
@@ -30,11 +19,14 @@ export function account(start) {
   const saved = Object.fromEntries(
     keys.map((k) => [k, source.getItem("aura." + k)]),
   );
-  applyTheme(localStorage.getItem("aura.theme"));
+
   let register = false;
   function changeMode(create) {
     if ($("submit").disabled) return;
     register = create;
+    $("auth").classList.toggle("creating", create);
+    $("password").type = "password";
+    $("reveal").title = "Show password";
     $("usernameGroup").hidden = !create;
     $("username").disabled = !create;
     $("username").required = create;
@@ -87,8 +79,8 @@ export function account(start) {
 }
 export function profile(user, api) {
   let initial = localStorage.getItem("aura.initialColor") || "#F8FAFC";
-  let theme = localStorage.getItem("aura.theme") || "aura",
-    color;
+  const look = appearance(user.publicId);
+  let color;
   function display() {
     $("name").textContent = user.username;
     $("publicId").textContent = user.publicId;
@@ -103,15 +95,14 @@ export function profile(user, api) {
       const d = b.dataset;
       b.setAttribute(
         "aria-pressed",
-        d.theme === theme ||
-          (d.color === color && !!color) ||
-          d.initialColor === initial,
+
+        (d.color === color && !!color) || d.initialColor === initial,
       );
     });
   }
   $("profile").onclick = () => {
     color = user.avatarColor || null;
-    theme = localStorage.getItem("aura.theme") || "aura";
+    look.open();
     initial = localStorage.getItem("aura.initialColor") || "#F8FAFC";
     $("rename").value = user.username;
     $("profileForm").querySelector(".error").textContent = "";
@@ -125,7 +116,7 @@ export function profile(user, api) {
         const d = b.dataset;
         if (d.color) color = d.color;
         if (d.initialColor) initial = d.initialColor;
-        if (d.theme) theme = d.theme;
+
         preview();
       }),
   );
@@ -139,9 +130,9 @@ export function profile(user, api) {
       user.avatarColor = result.avatarColor;
       remember(user);
     }
-    localStorage.setItem("aura.theme", theme);
+    look.save();
     localStorage.setItem("aura.initialColor", initial);
-    applyTheme(theme);
+
     display();
     $("settings").close();
     toast("Changes saved");

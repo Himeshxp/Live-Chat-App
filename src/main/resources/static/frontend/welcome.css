@@ -1,0 +1,187 @@
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 13% 84%, #ffb19e 0, transparent 52%),
+    radial-gradient(ellipse at 95% 12%, #dbceff, transparent 55%),
+    linear-gradient(150deg, #fff2df, #ffe3e1);
+}
+.dark .art {
+  background:
+    radial-gradient(ellipse at 18% 86%, #86384d, transparent 58%),
+    radial-gradient(ellipse at 95% 12%, #523579, transparent 58%), #312438;
+}
+#friends {
+  width: min(96%, 112vh);
+}
+#friends svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+#motion {
+  position: absolute;
+  bottom: 22px;
+  left: 24px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  background: #ffffff75;
+  color: #492741;
+  font-weight: 700;
+}
+#motion:hover {
+  background: #fff;
+}
+.friend {
+  filter: drop-shadow(0 16px 12px #72355228);
+  animation: bob 4.6s ease-in-out infinite;
+}
+.lilac {
+  animation-delay: -2.3s;
+}
+.plane {
+  animation: drift 6s ease-in-out infinite;
+}
+.heart,
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.heart {
+  animation: beat 3s ease-in-out infinite;
+}
+.eyes {
+  animation: blink 5.2s infinite;
+}
+.lilac .eyes {
+  animation-delay: -1.7s;
+}
+.closed {
+  display: none;
+}
+#auth:has(#password:focus, #password[type="text"]) .closed {
+  display: block;
+}
+#auth:has(#password:focus, #password[type="text"]) .eyes {
+  display: none;
+}
+#friends.paused * {
+  animation: none;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-16px) rotate(3deg);
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translate(9px, -9px) rotate(7deg);
+  }
+}
+@keyframes blink {
+  0%,
+  91%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  70%,
+  85% {
+    transform: scale(1.16);
+  }
+  77% {
+    transform: scale(1.04);
+  }
+}
+#caps,
+#requirements {
+  font-size: 0.86rem;
+  color: var(--sub);
+}
+#requirements span:before {
+  content: "○ ";
+  font-weight: 700;
+}
+#requirements.met {
+  color: var(--ok);
+}
+#requirements.met span:before {
+  content: "✓ ";
+}
+#auth .tabs {
+  position: relative;
+  isolation: isolate;
+}
+#auth .tabs button {
+  background: none;
+  box-shadow: none;
+}
+#auth .tabs:before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  background: var(--paper);
+  border-radius: 11px;
+  box-shadow: 0 2px 9px #52203518;
+  transition: transform 0.24s ease;
+  z-index: -1;
+}
+#auth.creating .tabs:before {
+  transform: translateX(100%);
+}
+@media (max-width: 820px) {
+  #auth {
+    grid-template-rows: auto 1fr;
+  }
+  .art {
+    height: clamp(128px, 23dvh, 210px);
+  }
+  #friends {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 740/560;
+    position: absolute;
+  }
+  #motion {
+    bottom: 10px;
+    left: 12px;
+    width: 34px;
+    height: 34px;
+  }
+  .signin {
+    padding-top: 22px;
+  }
+  #authForm .brand {
+    margin-bottom: 12px;
+    font-size: 26px;
+  }
+  #auth .tabs {
+    margin: 18px 0;
+  }
+}
+@media (max-width: 820px) and (max-height: 600px) {
+  .art {
+    display: none;
+  }
+  #auth {
+    grid-template-rows: auto;
+  }
+  .signin {
+    padding-top: 50px;
+  }
+}
