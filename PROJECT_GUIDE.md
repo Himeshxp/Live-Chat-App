@@ -1,6 +1,13 @@
 # Live Chat Project Walkthrough
 
-This guide is not a theory guide. It is a walkthrough of how this exact project runs.
+This walkthrough describes the original implementation. For the current UI and message flow, see the [browser walkthrough](README.md#browser-walkthrough).
+
+### Changes to follow when reading the code
+
+1. Sign-in now starts in `account.js`. The session starts in `app.js`, which delegates WebSocket connections to `network.js`.
+2. Selecting a chat subscribes before fetching page zero. In `history.js`, each selection owns its own message map. A late response for an older selection cannot replace the active chat.
+3. The composer sends `POST /api/chat/messages`. The original STOMP send endpoint delegates to the same save and broadcast logic. The HTTP response and live broadcasts carry the same database ID. See `ChatMessageResponseDTO.from`.
+4. History uses `ChatRepo.findByConversationIdOrderByIdDesc` with a page size of 40. The service reverses each page for display. Conversation summaries carry the latest saved message. Typing events are transient.
 
 The goal is that if an interviewer asks:
 

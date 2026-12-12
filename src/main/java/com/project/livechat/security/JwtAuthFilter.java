@@ -32,16 +32,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+            @NonNull FilterChain filterChain) throws ServletException, IOException {
 
+        // read auth header
         final String authHeader = request.getHeader("Authorization");
 
+       // If missing or not starting with "Bearer ", continue without authentication.
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
-
+        
+          // Extract token by removing "Bearer ".
         final String token = authHeader.substring(7);
 
         try {

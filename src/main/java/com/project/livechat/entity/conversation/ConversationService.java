@@ -7,13 +7,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.project.livechat.chat.ChatMessageResponseDTO;
+import com.project.livechat.chat.ChatRepo;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ConversationService {
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final ChatRepo messages;
 
     @Transactional
     public ConversationResponseDTO getOrCreateConversation(String currentUser, String otherPublicId) {
@@ -32,16 +36,20 @@ public class ConversationService {
                         .participant2(participant2)
                         .build()));
 
-        return toResponse(conversation);
+        var latest = messages.latestFor(List.of(conversation.getId())).stream()
+                .findFirst().map(ChatMessageResponseDTO::from).orElse(null);
+        return toResponse(conversation, latest);
     }
 
     @Transactional(readOnly = true)
     public List<ConversationResponseDTO> getConversationsForUser(String currentUser) {
         User user = resolveUser(currentUser);
-        return conversationRepository.findAllForUser(user.getId())
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        var chats = conversationRepository.findAllForUser(user.getId());
+        if (chats.isEmpty()) return List.of();
+        var ids = chats.stream().map(Conversation::getId).toList();
+        var latest = messages.latestFor(ids).stream().collect(Collectors.toMap(
+                m -> m.getConversation().getId(), ChatMessageResponseDTO::from));
+        return chats.stream().map(c -> toResponse(c, latest.get(c.getId()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -58,7 +66,7 @@ public class ConversationService {
         return conversation;
     }
 
-    public ConversationResponseDTO toResponse(Conversation conversation) {
+    public ConversationResponseDTO toResponse(Conversation conversation, ChatMessageResponseDTO latest) {
         return new ConversationResponseDTO(
                 conversation.getId(),
                 conversation.getParticipant1().getUsername(),
@@ -67,14 +75,12 @@ public class ConversationService {
                 conversation.getParticipant2().getUsername(),
                 conversation.getParticipant2().getPublicId(),
                 conversation.getParticipant2().getAvatarColor(),   // Fix 4
-                conversation.getCreatedAt()
+                conversation.getCreatedAt(), latest
         );
     }
 
     private User resolveUser(String value) {
-        return userRepository.findByUsername(value)
-                .or(() -> userRepository.findByEmail(value))
-                .or(() -> userRepository.findByPublicId(value))
+        return userRepository.findByEmail(value)
                 .orElseThrow(() -> new EntityNotFoundException("Unknown user: " + value));
     }
 }

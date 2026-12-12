@@ -12,6 +12,9 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.security.Principal;
 
@@ -34,6 +37,13 @@ public class ChatController {
 
     @MessageMapping("/chat.sendMessage")
     public void sendMessage(@Payload @Valid ChatMessageRequestDTO message, Principal principal) {
+        publish(message, principal);
+    }
+
+    // HTTP gives the composer a concrete save result. Both paths broadcast over STOMP.
+    @PostMapping("/api/chat/messages")
+    @ResponseBody
+    public ChatMessageResponseDTO publish(@RequestBody @Valid ChatMessageRequestDTO message, Principal principal) {
         // Use the server-verified principal email — never trust message.sender()
         if (principal == null) {
             throw new IllegalArgumentException("Authentication is required.");
@@ -56,18 +66,32 @@ public class ChatController {
 
         ChatMessage saved = chatService.saveChatMessage(chatMessage);
 
+        var response = ChatMessageResponseDTO.from(saved);
         // Broadcast to the conversation topic
         messagingTemplate.convertAndSend(
                 "/topic/chat/" + conversation.getId(),
-                chatService.toResponse(saved)
+                response
         );
 
         // Notify both participants' sidebars
-        ConversationResponseDTO convResponse = conversationService.toResponse(conversation);
+        ConversationResponseDTO convResponse = conversationService.toResponse(conversation, response);
         messagingTemplate.convertAndSend(
                 "/topic/users/" + convResponse.participant1PublicId() + "/conversations", convResponse);
         messagingTemplate.convertAndSend(
                 "/topic/users/" + convResponse.participant2PublicId() + "/conversations", convResponse);
+        return response;
+    }
+
+    public record Typing(Integer conversationId, boolean typing) {}
+    public record TypingEvent(Integer conversationId, String senderPublicId, boolean typing) {}
+
+    @MessageMapping("/chat.typing")
+    public void typing(@Payload Typing event, Principal principal) {
+        var chat = conversationService.getConversationForMessage(event.conversationId(), principal.getName());
+        var sender = chat.getParticipant1().getEmail().equals(principal.getName())
+                ? chat.getParticipant1() : chat.getParticipant2();
+        messagingTemplate.convertAndSend("/topic/chat/" + chat.getId(),
+                new TypingEvent(chat.getId(), sender.getPublicId(), event.typing()));
     }
 
     @MessageMapping("/chat.addUser")

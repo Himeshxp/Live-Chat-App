@@ -49,6 +49,10 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
             authenticateConnect(accessor);
         } else if (accessor != null && StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
             authorizeSubscription(accessor);
+        } else if (accessor != null && StompCommand.SEND.equals(accessor.getCommand())
+                && (accessor.getUser() == null || accessor.getDestination() == null
+                || !accessor.getDestination().startsWith("/app/"))) {
+            throw new IllegalArgumentException("Invalid message destination.");
         }
 
         return message;

@@ -34,7 +34,8 @@ public class GlobalExceptionHandler {
     // 409 Conflict — duplicate email on registration
     // -----------------------------------------------------------------------
     @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<Map<String, String>> handleDuplicateEmail(DuplicateEmailException ex) {
+    public ResponseEntity<Map<String, String>> handleDuplicateEmail
+    (DuplicateEmailException ex) {
         log.warn("Duplicate email registration attempt: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(error(ex.getMessage()));

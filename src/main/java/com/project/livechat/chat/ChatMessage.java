@@ -27,6 +27,7 @@ public class ChatMessage {
     @Enumerated(EnumType.STRING)
     private MessageType type;
 
+    @Column(length = 2000)
     private String content;
 
     @ManyToOne(fetch = FetchType.LAZY)

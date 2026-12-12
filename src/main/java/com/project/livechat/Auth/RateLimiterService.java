@@ -35,7 +35,9 @@ public class RateLimiterService {
             .build();
 
     public boolean tryConsumeRegister(String ip) {
-        return registerCache.get(ip, k -> buildRegisterBucket()).tryConsume(1);
+
+        return registerCache.get(ip,
+                k -> buildRegisterBucket()).tryConsume(1);
     }
 
     public boolean tryConsumeLogin(String ip) {

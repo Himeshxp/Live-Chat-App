@@ -31,6 +31,7 @@ public class WebSocketconfigurer implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        registry.setPreserveReceiveOrder(true);
         String[] origins = allowedOriginsRaw.split(",");
         // Use allowedOriginPatterns for the wildcard case (same-origin single-JAR deploy)
         boolean isWildcard = origins.length == 1 && origins[0].trim().equals("*");

@@ -1,5 +1,6 @@
 package com.project.livechat.entity.conversation;
 
+import com.project.livechat.chat.ChatMessageResponseDTO;
 import java.time.Instant;
 
 /**
@@ -16,5 +17,6 @@ public record ConversationResponseDTO(
         String participant2Username,
         String participant2PublicId,
         String participant2AvatarColor,   // may be null if user hasn't set one
-        Instant createdAt
+        Instant createdAt,
+        ChatMessageResponseDTO lastMessage
 ) {}

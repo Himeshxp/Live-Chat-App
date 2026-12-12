@@ -17,12 +17,13 @@ public class ChatRestController {
 
     private final ChatService chatService;
 
-    /** Returns all messages for a specific conversation, ordered oldest-first. */
+    /** Returns one page (page zero is newest) for a specific conversation, ordered oldest-first. */
     @GetMapping("/conversations/{conversationId}/messages")
     public List<ChatMessageResponseDTO> getMessagesForConversation(
             @PathVariable Integer conversationId,
+            @RequestParam(defaultValue = "0") int page,
             Principal principal
     ) {
-        return chatService.getMessagesForConversation(conversationId, principal.getName());
+        return chatService.getMessagesForConversation(conversationId, principal.getName(), page);
     }
 }

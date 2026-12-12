@@ -1,304 +1,348 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aura — Messaging</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.cdnfonts.com/css/nickainley" rel="stylesheet">
-  <!-- <link rel="shortcut icon" href="./assests/Aura_logo.png" type="image/x-icon"> -->
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body>
-
-  <!-- Toast notifications -->
-  <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
-
-  <!-- ── Profile modal ─────────────────────────────────────────────────── -->
-  <div class="modal-backdrop" id="profileModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
-      <div class="modal-header">
-        <div class="modal-heading">
-          <div class="modal-icon-pill">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M10 3.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM4.5 16a4.5 4.5 0 0111 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <title>Aura · Messages</title>
+    <link rel="icon" href="./assests/Aura_logo.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div id="toast" role="status" hidden></div>
+    <button id="mode" data-icon="moon" title="Toggle dark mode"></button>
+    <main id="auth">
+      <section class="art" aria-label="Aura"></section>
+      <section class="signin">
+        <form id="authForm">
+          <div class="brand">
+            <img src="./assests/Aura_logo.png" alt="" />Aura
           </div>
-          <div>
-            <h2 class="modal-title" id="profileModalTitle">Edit Profile</h2>
-            <p class="modal-subtitle">Personalize your avatar, name, and chat feel.</p>
-          </div>
-        </div>
-        <button class="icon-btn modal-close-btn" id="closeProfileModal" title="Close">
-          <svg viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="profile-edit-avatar-wrap">
-          <div class="profile-preview-card">
-            <div class="avatar avatar--xl profile-edit-avatar" id="modalAvatar">
-              <span id="modalAvatarInitial">?</span>
-            </div>
-            <div class="profile-preview-copy">
-              <div class="profile-preview-label">Preview</div>
-              <div class="profile-preview-name" id="profilePreviewName">Your name</div>
-              <div class="profile-preview-text">Your avatar updates instantly as you choose a style.</div>
-            </div>
-          </div>
-
-          <div class="settings-card">
-            <div class="color-picker-row">
-              <span class="field-label">Avatar colour</span>
-              <div class="color-swatches" id="colorSwatches">
-                <button class="swatch" data-color="#7C5CFF" style="background:#7C5CFF" title="Violet"></button>
-                <button class="swatch" data-color="#20D6C7" style="background:#20D6C7" title="Teal"></button>
-                <button class="swatch" data-color="#E85D75" style="background:#E85D75" title="Rose"></button>
-                <button class="swatch" data-color="#F59E0B" style="background:#F59E0B" title="Amber"></button>
-                <button class="swatch" data-color="#3B82F6" style="background:#3B82F6" title="Blue"></button>
-                <button class="swatch" data-color="#10B981" style="background:#10B981" title="Emerald"></button>
-                <button class="swatch" data-color="#F97316" style="background:#F97316" title="Orange"></button>
-                <button class="swatch" data-color="#8B5CF6" style="background:#8B5CF6" title="Purple"></button>
-                <button class="swatch" data-color="#EF4444" style="background:#EF4444" title="Red"></button>
-                <button class="swatch" data-color="#06B6D4" style="background:#06B6D4" title="Cyan"></button>
-              </div>
-            </div>
-            <div class="color-picker-row">
-              <span class="field-label">Initial colour</span>
-              <div class="segmented-mini" id="initialColorPicker">
-                <button type="button" data-initial-color="#13151A">Black</button>
-                <button type="button" data-initial-color="#F8FAFC">White</button>
-              </div>
-            </div>
-            <div class="color-picker-row">
-              <span class="field-label">Chat theme</span>
-              <div class="theme-swatches" id="themeSwatches">
-                <button type="button" class="theme-swatch" data-theme="aura" style="background:linear-gradient(135deg,#D861A7,#F08B69)" title="Aura"></button>
-                <button type="button" class="theme-swatch" data-theme="ocean" style="background:linear-gradient(135deg,#0EA5E9,#14B8A6)" title="Ocean"></button>
-                <button type="button" class="theme-swatch" data-theme="violet" style="background:linear-gradient(135deg,#7C3AED,#EC4899)" title="Violet"></button>
-                <button type="button" class="theme-swatch" data-theme="forest" style="background:linear-gradient(135deg,#16A34A,#84CC16)" title="Forest"></button>
-                <button type="button" class="theme-swatch" data-theme="sunset" style="background:linear-gradient(135deg,#F97316,#FACC15)" title="Sunset"></button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field-group modal-field-group">
-          <label class="field-label" for="profileUsernameInput">Username</label>
-          <div class="field-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input id="profileUsernameInput" class="field-input" type="text" placeholder="Name" maxlength="30" autocomplete="off" />
-          </div>
-        </div>
-
-        <p class="auth-hint" id="profileSaveHint" aria-live="polite"></p>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn-secondary" id="cancelProfileBtn">Cancel</button>
-        <button class="btn-primary" id="saveProfileBtn">
-          <span id="saveBtnLabel">Save changes</span>
-          <div class="btn-spinner" id="saveSpinner" hidden></div>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Auth Screen ────────────────────────────────────────────────────── -->
-  <div class="auth-screen" id="authScreen">
-    <div class="auth-bg">
-      <div class="auth-orb auth-orb--1"></div>
-      <div class="auth-orb auth-orb--2"></div>
-    </div>
-    <div class="auth-panel">
-      <div class="auth-tabs" role="tablist">
-        <button class="auth-tab is-active" data-mode="login" role="tab" aria-selected="true">Sign in</button>
-        <button class="auth-tab" data-mode="register" role="tab" aria-selected="false">Create account</button>
-      </div>
-
-      <form class="auth-form" id="authForm" novalidate>
-        <div class="field-group" id="usernameGroup" hidden>
-          <label class="field-label" for="usernameInput">Username</label>
-          <div class="field-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input id="usernameInput" class="field-input" type="text" placeholder="Name" autocomplete="username" maxlength="30" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="emailInput">Email address</label>
-          <div class="field-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" fill="none">
-              <rect x="2" y="4" width="16" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M2 7l8 5 8-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input id="emailInput" class="field-input" type="email" placeholder="you@example.com" autocomplete="email" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="passwordInput">Password</label>
-          <div class="field-wrap">
-            <svg class="field-icon" viewBox="0 0 20 20" fill="none">
-              <rect x="4" y="9" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input id="passwordInput" class="field-input" type="password" placeholder="••••••••" autocomplete="current-password" />
-          </div>
-        </div>
-
-        <p class="auth-hint" id="authStatus" aria-live="polite"></p>
-
-        <button type="submit" class="auth-submit" id="authSubmitBtn">
-          <span id="authBtnLabel">Sign in</span>
-          <div class="btn-spinner" id="authSpinner" hidden></div>
-        </button>
-      </form>
-
-      <p class="auth-footer">Aura&nbsp;&nbsp;·&nbsp;&nbsp;Private by default</p>
-    </div>
-  </div>
-
-  <!-- ── Main App ───────────────────────────────────────────────────────── -->
-  <div class="app" id="appShell" hidden>
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-top">
-        <div class="sidebar-logo">
-          <div class="sidebar-logo-mark">
-            <img src="./assests/Aura_logo.png" width="100%" height="100%" class="logo-img">
-          </div>
-          <span class="sidebar-logo-text" 
-                style="
-                  font-family: 'nickainley', sans-serif;
-                  color: var(--accent);
-                  font-size: 1.8em;
-                  ">Aura</span>
-        </div>
-        <button class="icon-btn" id="leaveBtn" title="Sign out" disabled>
-          <svg viewBox="0 0 20 20" fill="none">
-            <path d="M13 3h2a2 2 0 012 2v10a2 2 0 01-2 2h-2M8 14l4-4-4-4M12 10H3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Profile card — click to edit -->
-      <button class="profile-card" id="openProfileModal" title="Edit profile" type="button">
-        <div class="avatar avatar--lg" id="profileAvatar">
-          <span id="profileAvatarInitial">?</span>
-        </div>
-        <div class="profile-info">
-          <div class="profile-name" id="profileName">Loading…</div>
-          <div class="profile-id-row">
-            <div class="profile-id" id="profilePublicId">--------</div>
-            <div class="status-dot" id="connectionDot"></div>
-          </div>
-        </div>
-        <svg class="profile-edit-icon" viewBox="0 0 16 16" fill="none">
-          <path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-
-      <!-- Search -->
-      <div class="sidebar-section">
-        <form class="search-form" id="userSearchForm">
-          <div class="search-wrap">
-            <svg class="search-icon" viewBox="0 0 20 20" fill="none">
-              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input id="publicIdSearchInput" class="search-input" placeholder="Search by public ID…" autocomplete="off" maxlength="10" />
-            <button type="submit" class="search-submit-btn" title="Find user">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+          <h1 id="heading">Welcome back</h1>
+          <p id="intro">Sign in to pick up where you left off.</p>
+          <div class="tabs">
+            <button type="button" id="login" aria-pressed="true">Sign in</button
+            ><button type="button" id="register" aria-pressed="false">
+              Create account
             </button>
           </div>
+          <label id="usernameGroup" hidden
+            >Username<input
+              id="username"
+              minlength="3"
+              maxlength="30"
+              pattern="[a-zA-Z]{3,30}"
+              title="Use 3 to 30 letters"
+              autocomplete="username"
+              placeholder="Your name"
+          /></label>
+          <label
+            >Email address<input
+              id="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              maxlength="254"
+          /></label>
+          <label
+            >Password<span class="password"
+              ><input
+                id="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                maxlength="128" /><button
+                type="button"
+                id="reveal"
+                title="Show password"
+                data-icon="eye"
+              ></button></span
+          ></label>
+          <p class="error" role="alert"></p>
+          <button class="primary" id="submit">Sign in</button>
         </form>
-        <p class="search-hint" id="userSearchStatus" aria-live="polite"></p>
-      </div>
-
-      <!-- Conversations -->
-      <div class="sidebar-section sidebar-section--flex">
-        <div class="section-label">Messages</div>
-        <div class="conv-list" id="conversationList">
-          <div class="skeleton-item"></div>
-          <div class="skeleton-item"></div>
-          <div class="skeleton-item"></div>
+      </section>
+    </main>
+    <main id="shell" hidden>
+      <aside>
+        <header>
+          <div class="brand">
+            <img src="./assests/Aura_logo.png" alt="" />Aura
+          </div>
+          <button id="logout" title="Sign out" data-icon="exit"></button>
+        </header>
+        <div class="section">
+          <h2>Messages</h2>
+          <button
+            class="primary"
+            id="newChat"
+            data-icon="plus"
+            title="New conversation"
+          ></button>
         </div>
-      </div>
-    </aside>
-
-    <!-- Chat pane -->
-    <div class="chat-pane">
-      <header class="chat-header">
-        <div class="chat-header-left">
-          <button type="button" class="chat-pane-back" id="chatPaneBackBtn" title="Back to conversations" aria-label="Back to conversations">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+        <div class="filter">
+          <input
+            type="search"
+            id="filter"
+            aria-label="Search conversations"
+            placeholder="Search chats by name or ID"
+          />
+        </div>
+        <div id="list" aria-label="Conversations"></div>
+        <footer>
+          <button id="profile" title="Edit profile">
+            <span class="avatar" id="me"></span
+            ><span class="info"
+              ><strong id="name"></strong
+              ><small id="connection" role="status"></small></span
+            ><span data-icon="settings"></span>
           </button>
-          <div class="avatar avatar--md" id="chatAvatar">
-            <span id="chatAvatarInitial">?</span>
+          <button id="publicId" title="Copy your public ID"></button>
+        </footer>
+      </aside>
+      <section id="welcome" class="center">
+        <img src="./assests/Aura_logo.png" alt="" />
+        <h1>Your conversations</h1>
+        <p>Choose a chat or connect with a friend using their public ID.</p>
+        <button class="primary" id="begin">Start a conversation</button>
+      </section>
+      <section id="chat" hidden>
+        <header>
+          <button
+            id="back"
+            title="Back to conversations"
+            data-icon="back"
+          ></button
+          ><span class="avatar" id="avatar"></span>
+          <div class="info">
+            <strong id="title"></strong
+            ><small id="presence" role="status"></small>
           </div>
-          <div class="chat-header-info">
-            <div class="chat-name" id="chatTitle">Select a conversation</div>
-            <div class="chat-meta" id="chatSubtitle">Search a public ID or choose from the sidebar</div>
+          <button id="pin" title="Pin chat" data-icon="pin"></button
+          ><button id="peerId" title="Copy public ID"></button>
+        </header>
+        <div id="messages" tabindex="0" aria-label="Message history"></div>
+        <div id="bottom">
+          <button id="jump" title="Jump to latest message" hidden>
+            Latest ↓
+          </button>
+          <div id="failure" role="alert" hidden>
+            Send unconfirmed. Check the chat before retrying.
+            <button id="retry">Retry</button>
           </div>
-        </div>
-        <div class="chat-header-right">
-          <div class="conn-badge" id="statusBadge">
-            <div class="conn-dot"></div>
-            <span id="statusText">Select a chat</span>
-          </div>
-        </div>
-      </header>
-
-      <section class="messages-pane" id="messages" aria-live="polite">
-        <div class="empty-state" id="emptyState">
-          <div class="empty-illustration">
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="32" r="31" stroke="url(#eg)" stroke-width="1" stroke-dasharray="4 3"/>
-              <circle cx="32" cy="32" r="18" fill="url(#eg2)" opacity="0.1"/>
-              <path d="M20 32h24M32 20v24" stroke="url(#eg)" stroke-width="1.8" stroke-linecap="round" opacity="0.4"/>
-              <defs>
-                <linearGradient id="eg" x1="1" y1="1" x2="63" y2="63" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#818CF8"/><stop offset="1" stop-color="#38BDF8"/>
-                </linearGradient>
-                <linearGradient id="eg2" x1="14" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#818CF8"/><stop offset="1" stop-color="#38BDF8"/>
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div class="empty-title">Start a conversation</div>
-          <div class="empty-desc">Search for someone's public ID in the sidebar, or pick an existing chat.</div>
+          <div id="emojis" popover aria-label="Choose emoji"></div>
+          <form id="composer">
+            <button
+              type="button"
+              data-icon="smile"
+              title="Emoji"
+              popovertarget="emojis"
+              id="emoji"
+            ></button
+            ><textarea
+              rows="1"
+              id="input"
+              aria-label="Message"
+              placeholder="Write a message…"
+              maxlength="2000"
+              required
+            ></textarea
+            ><small id="count"></small
+            ><button
+              class="primary"
+              id="send"
+              title="Send message"
+              data-icon="send"
+            ></button>
+          </form>
         </div>
       </section>
-
-      <form class="composer" id="composerForm">
-        <div class="composer-wrap">
-          <textarea id="messageInput" class="composer-textarea" placeholder="Write a message…" rows="1" autocomplete="off" disabled></textarea>
-          <button type="submit" class="composer-send-btn" id="sendBtn" disabled title="Send">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M3 10L17 3l-4 7 4 7L3 10z" fill="currentColor"/>
-            </svg>
-          </button>
-        </div>
+    </main>
+    <dialog id="find" aria-labelledby="findTitle">
+      <form id="findForm">
+        <header>
+          <h2 id="findTitle">New conversation</h2>
+          <button
+            type="button"
+            data-close
+            data-icon="close"
+            title="Close"
+          ></button>
+        </header>
+        <label
+          >Friend’s public ID<input
+            id="lookup"
+            placeholder="Enter 8–10 characters"
+            required
+            pattern="[A-Za-z0-9]{8,10}"
+            maxlength="10"
+            autocomplete="off"
+        /></label>
+        <p role="alert" class="error"></p>
+        <button class="primary">Open chat</button>
       </form>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form id="profileForm">
+        <header>
+          <h2 id="settingsTitle">Profile & appearance</h2>
+          <button
+            type="button"
+            data-close
+            title="Close"
+            data-icon="close"
+          ></button>
+        </header>
+        <div class="preview">
+          <span class="avatar" id="preview"></span
+          ><strong id="previewName"></strong>
+        </div>
+        <label
+          >Username<input
+            id="rename"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="30"
+            pattern="[a-zA-Z0-9_]{3,30}"
+        /></label>
+        <div class="settings-card">
+          <div class="color-picker-row">
+            <span class="field-label">Avatar colour</span>
+            <div class="color-swatches" id="colorSwatches">
+              <button
+                type="button"
+                class="swatch"
+                data-color="#7C5CFF"
+                style="background: #7c5cff"
+                title="Violet"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#20D6C7"
+                style="background: #20d6c7"
+                title="Teal"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#E85D75"
+                style="background: #e85d75"
+                title="Rose"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#F59E0B"
+                style="background: #f59e0b"
+                title="Amber"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#3B82F6"
+                style="background: #3b82f6"
+                title="Blue"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#10B981"
+                style="background: #10b981"
+                title="Emerald"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#F97316"
+                style="background: #f97316"
+                title="Orange"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#8B5CF6"
+                style="background: #8b5cf6"
+                title="Purple"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#EF4444"
+                style="background: #ef4444"
+                title="Red"
+              ></button>
+              <button
+                type="button"
+                class="swatch"
+                data-color="#06B6D4"
+                style="background: #06b6d4"
+                title="Cyan"
+              ></button>
+            </div>
+          </div>
+          <div class="color-picker-row">
+            <span class="field-label">Initial colour</span>
+            <div class="segmented-mini" id="initialColorPicker">
+              <button type="button" data-initial-color="#13151A">Black</button>
+              <button type="button" data-initial-color="#F8FAFC">White</button>
+            </div>
+          </div>
+          <div class="color-picker-row">
+            <span class="field-label">Chat theme</span>
+            <div class="theme-swatches" id="themeSwatches">
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="aura"
+                style="background: linear-gradient(135deg, #d861a7, #f08b69)"
+                title="Aura"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="ocean"
+                style="background: linear-gradient(135deg, #0ea5e9, #14b8a6)"
+                title="Ocean"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="violet"
+                style="background: linear-gradient(135deg, #7c3aed, #ec4899)"
+                title="Violet"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="forest"
+                style="background: linear-gradient(135deg, #16a34a, #84cc16)"
+                title="Forest"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="sunset"
+                style="background: linear-gradient(135deg, #f97316, #facc15)"
+                title="Sunset"
+              ></button>
+            </div>
+          </div>
+        </div>
+
+        <p class="error" role="alert"></p>
+        <button class="primary">Save changes</button>
+      </form>
+    </dialog>
+    <div popover id="options">
+      <button id="copyMessage">Copy message</button
+      ><button id="copyTime">Copy timestamp</button>
     </div>
-
-  </div>
-
-  <script src="./app.js?v=4"></script>
-</body>
+  </body>
 </html>

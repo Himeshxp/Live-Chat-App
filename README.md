@@ -16,7 +16,11 @@ For a detailed code walkthrough, see [PROJECT_GUIDE.md](PROJECT_GUIDE.md).
 - Unique public ID for each user
 - User search by public ID
 - Private one-to-one conversations
-- Persistent message history
+- History in pages of 40 messages, with automatic loading near the top
+- Recent previews, local pins, name and ID filtering, and new-message indicators
+- Typing and last-seen status, emoji picker, copy menu and per-chat drafts
+- Light and dark appearances, five accent palettes and responsive layouts
+- Reconnection, failed-send recovery and duplicate suppression by saved message ID
 - Real-time messaging with WebSocket/STOMP
 - WebSocket JWT authentication
 - Authorized WebSocket topic subscriptions
@@ -95,6 +99,10 @@ src
             +-- frontend
                 +-- index.html
                 +-- app.js
+                +-- account.js
+                +-- history.js
+                +-- network.js
+                +-- ui.js
                 +-- styles.css
                 +-- assests
 ```
@@ -125,13 +133,14 @@ The backend uses the authenticated JWT principal as the current user, not a user
 Message history is loaded over REST:
 
 ```text
-GET /api/chat/conversations/{conversationId}/messages
+GET /api/chat/conversations/{conversationId}/messages?page=0
 ```
 
-Live messages are sent over WebSocket/STOMP:
+The browser posts a message to obtain the saved record. Both participants receive live updates through STOMP. Existing STOMP senders can still use `/app/chat.sendMessage`. Typing events are transient and share the authorized conversation topic.
 
 ```text
-SEND /app/chat.sendMessage
+POST /api/chat/messages
+SEND /app/chat.typing
 SUBSCRIBE /topic/chat/{conversationId}
 ```
 
@@ -177,7 +186,8 @@ POST /api/conversations
 ### Chat
 
 ```text
-GET /api/chat/conversations/{conversationId}/messages
+POST /api/chat/messages
+GET /api/chat/conversations/{conversationId}/messages?page=0
 ```
 
 ### Presence
@@ -193,6 +203,7 @@ Client sends to:
 ```text
 /app/chat.sendMessage
 /app/chat.addUser
+/app/chat.typing
 ```
 
 Client subscribes to:
@@ -252,6 +263,16 @@ Visit:
 http://localhost:8080
 ```
 
+## Browser walkthrough
+
+Open two independent browser profiles and sign into different accounts. Copy one public ID from the sidebar, then use **+** in the other profile. Enter sends and Shift+Enter inserts a line break. Right-click a bubble or use its **⋯** button to copy the message or timestamp.
+
+- `account.js` handles sign-in and profile preferences. `app.js` manages conversations, typing timers and the composer. Pins use local storage. Drafts use tab session storage. Both are scoped to the public ID. The **New** label lasts until opening the chat or refreshing.
+- `network.js` handles authenticated requests, subscriptions and reconnects. `history.js` merges live and stored messages by ID and rejects late responses from previously selected chats. `ui.js` provides the shared controls.
+- Page zero is the newest page, displayed oldest first. Earlier pages use offsets. The conversation list includes a nullable `lastMessage`.
+- Failed sends retain the text. If confirmation is lost after a save, check history before retrying. Server-side idempotency and persistent read state remain separate exercises.
+- Existing databases need room for 2,000 characters in `chat_message.content`. Check the column if schema updates are disabled or managed manually.
+
 ## Useful Notes
 
 - `PROJECT_GUIDE.md` contains the detailed walkthrough of login, JWT, WebSocket auth, conversations, message sending, presence, and class connections.
@@ -263,10 +284,8 @@ http://localhost:8080
 
 - Group chats
 - Read receipts
-- Typing indicators
 - File sharing
 - Refresh token flow
 - Redis-backed token blocklist and presence
 - Database migrations with Flyway or Liquibase
 - External message broker for larger WebSocket deployments
-

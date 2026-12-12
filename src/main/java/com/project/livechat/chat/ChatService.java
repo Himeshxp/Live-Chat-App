@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.PageRequest;
+import java.util.Collections;
 import java.time.Instant;
 import java.util.List;
 
@@ -22,22 +24,13 @@ public class ChatService {
     }
 
     @Transactional(readOnly = true)
-    public List<ChatMessageResponseDTO> getMessagesForConversation(Integer conversationId, String currentUser) {
+    public List<ChatMessageResponseDTO> getMessagesForConversation(Integer conversationId, String currentUser, int page) {
         conversationService.getConversationForMessage(conversationId, currentUser);
-        return repo.findByConversationIdOrderByTimestampAsc(conversationId)
+        var messages = repo.findByConversationIdOrderByIdDesc(conversationId, PageRequest.of(page, 40));
+        Collections.reverse(messages);
+        return messages
                 .stream()
-                .map(this::toResponse)
+                .map(ChatMessageResponseDTO::from)
                 .toList();
-    }
-
-    public ChatMessageResponseDTO toResponse(ChatMessage message) {
-        return new ChatMessageResponseDTO(
-                message.getSender() == null ? "Unknown" : message.getSender().getUsername(),
-                message.getSender() == null ? null    : message.getSender().getPublicId(),
-                message.getContent(),
-                message.getType() == null ? MessageType.CHAT : message.getType(),
-                message.getTimestamp(),
-                message.getConversation() == null ? null : message.getConversation().getId()
-        );
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * REST endpoints for conversation management.
  *
- * Bug 5 fix: currentUser is now derived from the JWT Principal injected by
+ * fix: currentUser is now derived from the JWT Principal injected by
  * Spring Security, not from the request body. This prevents a logged-in user
  * from passing a different username and creating conversations on their behalf.
  */
@@ -42,7 +42,7 @@ public class ConversationController {
 
     @GetMapping
     public List<ConversationResponseDTO> getConversations(Principal principal) {
-        // Also derive currentUser from Principal here for the same reason
+       // principal.getName() = email from JWT
         return conversationService.getConversationsForUser(principal.getName());
     }
 }
