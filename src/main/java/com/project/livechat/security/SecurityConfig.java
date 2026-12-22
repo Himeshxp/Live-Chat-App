@@ -55,6 +55,7 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex.authenticationEntryPoint(jsonAuthEntryPoint))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/health").permitAll()
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers("/frontend/**", "/", "/index.html").permitAll()
                 // logout requires a valid token (so we know what to revoke)
