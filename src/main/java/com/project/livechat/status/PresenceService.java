@@ -1,5 +1,7 @@
 package com.project.livechat.status;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -9,12 +11,14 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class PresenceService {
     private final ConcurrentHashMap<String, Set<String>> sessionsByEmail = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Instant> lastSeenByEmail = new ConcurrentHashMap<>();
+    private final Cache<String, Instant> lastSeenByEmail = Caffeine.newBuilder()
+            .maximumSize(10_000)
+            .build();
 
 
     // wasOffline method checks if user was offline
     // so that it can create a new sessiosn and mark as Online
-    public boolean markOnline(String email , String sessionid) {
+    public synchronized boolean markOnline(String email , String sessionid) {
         Set<String> sessions = sessionsByEmail.computeIfAbsent(email, key -> ConcurrentHashMap.newKeySet());
 
         boolean wasOffline= sessions.isEmpty();
@@ -23,13 +27,11 @@ public class PresenceService {
         return wasOffline;
     }
 
-    public boolean markOffline(String email , String sessionid) {
+    public synchronized boolean markOffline(String email , String sessionid) {
         Set<String> sessions = sessionsByEmail.get(email);
-        if (sessions == null) {
-            lastSeenByEmail.put(email, Instant.now());
+        if (sessions == null || !sessions.remove(sessionid)) {
             return false;
         }
-        sessions.remove(sessionid);
         if (sessions.isEmpty()) {
             sessionsByEmail.remove(email);
             lastSeenByEmail.put(email, Instant.now());
@@ -43,7 +45,7 @@ public class PresenceService {
         return sessions != null && !sessions.isEmpty();
     }
     public Instant getLastSeen(String email) {
-        return lastSeenByEmail.get(email);
+        return lastSeenByEmail.getIfPresent(email);
     }
 
 }

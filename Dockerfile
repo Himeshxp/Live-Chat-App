@@ -23,4 +23,6 @@ COPY --from=builder /app/target/*.jar app.jar
 
 EXPOSE 8080
 
+# Leave room in the 512 MB instance for class metadata, stacks and native libraries.
+ENV JAVA_TOOL_OPTIONS="-Xms32m -Xmx192m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -XX:MaxDirectMemorySize=32m -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java","-jar","app.jar"]
